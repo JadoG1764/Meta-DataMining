@@ -1,11 +1,11 @@
 # Meta-DataMining
 
 Data Mining Final Project repo
-This repo will datamine from the following datasets: https://ai.meta.com/ai-for-good/datasets/social-connectedness-index/, https://ai.meta.com/ai-for-good/datasets/travel-patterns/
+This repo will datamine from the [Meta Social Connectedness Index (SCI)](https://ai.meta.com/ai-for-good/datasets/social-connectedness-index/) dataset.
 
-We want to mine for relationships between social connectedness and physical travel patterns between geographic areas. 
-In particular, to determine whether areas that have stronger social connections also tend to have more travel between them, using techniques such as clustering, correlation analysis, and possibly association or graph-based mining.
-This could reveal groups of locations or travel connections that follow similar patterns.
+We want to mine for patterns in how strongly geographic areas are socially connected to each other.
+In particular, how much stronger connections are between regions of the same country (domestic) than between regions of different countries (international), using correlation analysis and graph-based mining.
+The SCI data is stored as a weighted graph, with countries as nodes and SCI strength as edge weights, so it can be used for clustering and community detection.
 
 ## Database setup
 
@@ -35,3 +35,30 @@ con.sql("SELECT * FROM sci_gadm1 LIMIT 10").show()
 
 Tables:
 - `sci_gadm1`: Social Connectedness Index between GADM level-1 regions
+- `sci_country_nodes`: one row per country (graph node), with `num_regions` and `domestic_sci` (average SCI between regions of that country)
+- `sci_country_edges`: one row per pair of countries (graph edge), with `weight` = average SCI between their regions
+
+- `sci_region_nodes`: one row per GADM level-1 region (graph node), with `country` and `self_sci` (SCI of the region with itself)
+- `sci_region_edges`: one row per pair of regions (graph edge), with `weight` = scaled SCI and `is_domestic`. This is a view over `sci_gadm1`, not a copy.
+
+To work with the graphs in networkx:
+
+```python
+from sci_graph import load_country_graph, load_region_graph
+
+countries = load_country_graph()                     # 176 nodes, ~15k edges
+countries["US"]["CA"]["weight"]
+
+regions = load_region_graph()                        # 3,168 nodes, ~5M edges, ~2 GB RAM
+regions = load_region_graph(min_weight=1000)         # only strong connections
+regions = load_region_graph(countries=["US", "CA"])  # only these countries
+```
+
+Note: Meta labels US territories (Guam, American Samoa, US Virgin Islands, etc.) as country `US`, so their regions count as domestic US regions.
+
+## Analysis scripts
+
+Outputs go to the `results/` folder (gitignored).
+
+- `python correlation_analysis.py`: correlates SCI with whether a pair of regions is in the same country, and plots each region's domestic vs. international SCI.
+- `python sci_graph.py`: prints a summary of the country and region graphs and saves the country graph as `results/sci_country_graph.graphml` (opens in Gephi).

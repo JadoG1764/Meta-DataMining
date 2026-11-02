@@ -1,3 +1,5 @@
 data/
 .venv/
 .idea/
+results/
+__pycache__/
