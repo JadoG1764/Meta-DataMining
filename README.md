@@ -61,4 +61,7 @@ Note: Meta labels US territories (Guam, American Samoa, US Virgin Islands, etc.)
 Outputs go to the `results/` folder (gitignored).
 
 - `python correlation_analysis.py`: correlates SCI with whether a pair of regions is in the same country, and plots each region's domestic vs. international SCI.
+- `python community_detection.py`: finds communities of regions with Louvain (at several resolutions) and measures how closely they follow country borders (NMI/ARI), which communities cross borders, and which countries are split. Takes several minutes and ~2 GB of RAM.
+- `python community_map.py`: draws the communities from `community_detection.py` on a world map and a Europe zoom. The first run downloads GADM 4.1 region boundaries (~200 small files) into `data/gadm41_level1/`, plus one Natural Earth file of country outlines (into `data/natural_earth/`) used to draw countries with no SCI data in gray.
+- `python pca_analysis.py`: builds the 3,168 x 3,168 log10(SCI) region matrix, runs PCA (variance explained, what PC1-PC5 separate, how many components it takes to tell countries apart). Takes about a minute. Region names and continents come from the GADM and Natural Earth files that `community_map.py` downloads; without them it still runs, using region ids.
 - `python sci_graph.py`: prints a summary of the country and region graphs and saves the country graph as `results/sci_country_graph.graphml` (opens in Gephi).

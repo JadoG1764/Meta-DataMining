@@ -4,3 +4,6 @@ numpy==2.5.3
 scipy==1.18.1
 matplotlib==3.11.2
 networkx==3.7
+scikit-learn==1.9.1
+geopandas==1.2.1
+pycountry==26.2.16
